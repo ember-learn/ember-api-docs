@@ -35,7 +35,7 @@ const SearchResult = class SearchResult extends Component {
       return this.args.result?.project;
     }
     let module = this.args.result?.module;
-    if (module.includes('ember-data')) {
+    if (module?.includes('ember-data')) {
       return 'ember-data';
     }
     return 'ember';
