@@ -198,6 +198,34 @@ module('Integration | Component | api search', function (hooks) {
       .hasAttribute('aria-atomic', 'true');
   });
 
+  test('a hit without a module does not break subsequent searches', async function (assert) {
+    let searchService = this.owner.lookup('service:search');
+    searchService.doSearch = ({ query }) => {
+      if (query === 'all') {
+        return [
+          {
+            class: 'Promise',
+            name: 'all',
+            _tags: ['version:3.5.1'],
+            hierarchy: { lvl0: 'RSVP', lvl1: 'Promise', lvl2: 'all' },
+            _highlightResult: { hierarchy: { lvl2: { value: 'all' } } },
+          },
+        ];
+      }
+
+      return SearchResponse;
+    };
+
+    await render(<template><ApiSearch /></template>);
+    await fillIn(Selectors.input, 'all');
+    assert
+      .dom(Selectors.searchResult)
+      .hasAttribute('href', /ember\/3\.5\/classes\/Promise#all$/);
+
+    await fillIn(Selectors.input, 'model');
+    assert.dom(Selectors.searchResult).exists({ count: 4 });
+  });
+
   test('no search hits display no results', async function (assert) {
     let searchService = this.owner.lookup('service:search');
 
